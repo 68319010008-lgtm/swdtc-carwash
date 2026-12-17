@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>จองล้างสว่างเทคนิค | SAWANG TECH LUXURY CAR CARE</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Library สร้าง QR Code แบบ Canvas มาตรฐานมีขอบขาวในตัว (QRious) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+  <!-- Library อ่าน QR Code จากรูปภาพ (jsQR) -->
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --accent-1: #0284c7;
+      --accent-2: #38bdf8;
+      --accent-soft: rgba(2, 132, 199, 0.14);
+      --accent-glow: rgba(56, 189, 248, 0.45);
+      --bg-main: #eef6fc;
+      --bg-dot: #bae0f7;
+      --surface: rgba(255, 255, 255, 0.92);
+      --surface-solid: #ffffff;
+      --text-main: #0f172a;
+      --border-color: rgba(148, 163, 184, 0.3);
+    }
+
+    body.dark {
+      --bg-main: #070b14;
+      --bg-dot: #1e293b;
+      --surface: rgba(17, 24, 39, 0.9);
+      --surface-solid: #111827;
+      --text-main: #f8fafc;
+      --border-color: rgba(255, 255, 255, 0.12);
+    }
+
+    body[data-accent="blue"] { --accent-1: #0284c7; --accent-2: #38bdf8; --accent-soft: rgba(2, 132, 199, 0.14); --accent-glow: rgba(56, 189, 248, 0.45); }
+    body[data-accent="gold"] { --accent-1: #d97706; --accent-2: #fbbf24; --accent-soft: rgba(245, 158, 11, 0.15); --accent-glow: rgba(251, 191, 36, 0.45); }
+    body[data-accent="purple"] { --accent-1: #7c3aed; --accent-2: #c084fc; --accent-soft: rgba(124, 58, 237, 0.15); --accent-glow: rgba(192, 132, 252, 0.45); }
+    body[data-accent="emerald"] { --accent-1: #059669; --accent-2: #34d399; --accent-soft: rgba(5, 150, 105, 0.15); --accent-glow: rgba(52, 211, 153, 0.45); }
+
+    body {
+      font-family: 'Prompt', sans-serif;
+      background-color: var(--bg-main);
+      background-image: radial-gradient(var(--bg-dot) 1.5px, transparent 1.5px);
+      background-size: 28px 28px;
+      color: var(--text-main);
+      transition: all 0.3s ease;
+    }
+
+    .btn-active, .btn-dynamic {
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2)) !important;
+      color: #ffffff !important;
+      border-color: transparent !important;
+      box-shadow: 0 8px 20px -4px var(--accent-glow);
+      transform: translateY(-1px);
+      transition: all 0.25s ease;
+    }
+    .btn-dynamic:active, .btn-active:active { transform: scale(0.96); }
+
+    .option-selected {
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2)) !important;
+      color: #ffffff !important;
+      border-color: transparent !important;
+      box-shadow: 0 8px 18px -4px var(--accent-glow);
+      transform: translateY(-2px);
+    }
+
+    .text-dynamic { color: var(--accent-1); }
+    body.dark .text-dynamic { color: var(--accent-2); }
+    .bg-dynamic-soft { background-color: var(--accent-soft); }
+    .border-dynamic { border-color: var(--accent-1) !important; }
+    body.dark .border-dynamic { border-color: var(--accent-2) !important; }
+
+    .glass-panel {
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border-color);
+    }
+
+    .input-dynamic {
+      background-color: var(--surface-solid);
+      border: 1.5px solid var(--border-color);
+      color: var(--text-main);
+    }
+    .input-dynamic:focus {
+      border-color: var(--accent-1);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+      outline: none;
+    }
+    html { scroll-behavior: smooth; }
+  </style>
+</head>
+<body class="light min-h-screen pb-20" data-accent="blue">
+
+  <!-- ================= NAVBAR ================= -->
+  <header class="sticky top-0 z-40 glass-panel shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      
+      <!-- Logo -->
+      <a href="#home" onclick="setActiveNav(this)" class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl btn-dynamic flex flex-col items-center justify-center shadow-lg">
+          <span class="text-lg leading-none">🚘</span>
+          <span class="text-[7px] font-extrabold tracking-tighter mt-0.5">SW WASH</span>
+        </div>
+        <div>
+          <div class="font-extrabold text-lg leading-tight text-dynamic" data-i18n="brandName">จองล้างสว่างเทคนิค</div>
+          <div class="text-[10px] font-bold tracking-widest opacity-60 uppercase">SAWANG TECH CAR WASH</div>
+        </div>
+      </a>
+
+      <!-- เมนูกลาง -->
+      <nav id="topNavMenu" class="hidden xl:flex items-center bg-slate-500/10 p-1.5 rounded-full gap-1 text-xs font-bold">
+        <a href="#home" onclick="setActiveNav(this)" class="nav-btn btn-active px-5 py-2 rounded-full flex items-center gap-1.5 transition">
+          <span>🏠</span> <span data-i18n="navHome">หน้าแรก</span>
+        </a>
+        <a href="#services" onclick="setActiveNav(this)" class="nav-btn px-4 py-2 rounded-full hover:opacity-80 transition" data-i18n="navService">บริการ</a>
+        <a href="#booking" onclick="setActiveNav(this)" class="nav-btn px-4 py-2 rounded-full hover:opacity-80 transition flex items-center gap-1">
+          <span>📅</span> <span data-i18n="navBook">จองคิว</span>
+        </a>
+        <a href="#queue-section" onclick="setActiveNav(this)" class="nav-btn px-4 py-2 rounded-full hover:opacity-80 transition flex items-center gap-1">
+          <span>🎛️</span> <span data-i18n="navCheck">ตรวจสอบคิว / สแกน QR</span>
+        </a>
+      </nav>
+
+      <!-- แผงควบคุมขวา -->
+      <div class="flex items-center flex-wrap gap-2">
+        <!-- จานสีธีม -->
+        <div class="bg-slate-500/10 px-2.5 py-1.5 rounded-full flex items-center gap-1.5 border border-slate-400/20">
+          <button onclick="setAccent('blue')" class="w-4 h-4 rounded-full bg-sky-500 hover:scale-125 transition" title="ฟ้าคริสตัล"></button>
+          <button onclick="setAccent('gold')" class="w-4 h-4 rounded-full bg-amber-500 hover:scale-125 transition" title="ทองหรูหรา"></button>
+          <button onclick="setAccent('purple')" class="w-4 h-4 rounded-full bg-purple-600 hover:scale-125 transition" title="ม่วงไซเบอร์"></button>
+          <button onclick="setAccent('emerald')" class="w-4 h-4 rounded-full bg-emerald-500 hover:scale-125 transition" title="เขียวมรกต"></button>
+        </div>
+
+        <!-- โหมด สว่าง / มืด -->
+        <div class="bg-slate-500/10 p-1 rounded-full flex items-center text-xs font-bold border border-slate-400/20">
+          <button onclick="setDarkMode('light')" id="mode-light" class="px-2.5 py-1 rounded-full btn-active">☀️</button>
+          <button onclick="setDarkMode('dark')" id="mode-dark" class="px-2.5 py-1 rounded-full opacity-70">🌙</button>
+        </div>
+
+        <!-- 3 ภาษา -->
+        <div class="bg-slate-500/10 p-1 rounded-full flex items-center text-xs font-bold border border-slate-400/20">
+          <button onclick="setLang('th')" id="lang-th" class="px-2.5 py-1 rounded-full btn-active">TH</button>
+          <button onclick="setLang('en')" id="lang-en" class="px-2.5 py-1 rounded-full opacity-70">EN</button>
+          <button onclick="setLang('zh')" id="lang-zh" class="px-2.5 py-1 rounded-full opacity-70">中文</button>
+        </div>
+
+        <!-- ปุ่มสมาชิก / เข้าสู่ระบบ -->
+        <div id="guestButtons" class="flex items-center gap-1.5">
+          <button onclick="openModal('registerModal')" class="border-2 border-dynamic text-dynamic hover:bg-dynamic-soft px-3.5 py-1.5 rounded-full text-xs font-bold transition">
+            👤+ <span data-i18n="btnRegister">สมัครสมาชิก</span>
+          </button>
+          <button onclick="openModal('loginModal')" class="btn-dynamic px-4 py-2 rounded-full text-xs font-bold flex items-center gap-1">
+            <span>↪️</span> <span data-i18n="btnLogin">เข้าสู่ระบบ</span>
+          </button>
+        </div>
+
+        <div id="userLoggedBox" class="hidden flex items-center gap-2">
+          <span id="userDisplayName" class="bg-dynamic-soft text-dynamic border border-dynamic text-xs font-extrabold px-3.5 py-1.5 rounded-full"></span>
+          <button onclick="logoutUser()" class="bg-rose-500 hover:bg-rose-600 text-white text-xs font-bold px-3 py-1.5 rounded-full">ออก</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= HERO COVER ================= -->
+  <section id="home" class="max-w-6xl mx-auto px-4 pt-6">
+    <div class="relative rounded-[2.2rem] overflow-hidden shadow-2xl min-h-[330px] md:min-h-[380px] flex items-center border border-white/15">
+      <img src="https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1600&q=85" class="absolute inset-0 w-full h-full object-cover">
+      <div class="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-900/85 to-slate-900/20"></div>
+      
+      <div class="relative z-10 p-7 md:p-14 max-w-2xl text-white">
+        <div class="inline-flex items-center gap-2 bg-white/10 border border-white/20 backdrop-blur-md px-4 py-1.5 rounded-full text-xs font-bold text-amber-300 mb-4">
+          <span>👑</span> <span data-i18n="heroBadge">“ดูแลรถคุณ...ให้สะอาดเหนือระดับ”</span>
+        </div>
+        <h1 class="text-3xl md:text-5xl font-extrabold leading-tight" data-i18n="heroTitle">จองล้างสว่างเทคนิค</h1>
+        <p class="text-slate-300 text-xs md:text-sm mt-3 leading-relaxed" data-i18n="heroDesc">
+          ระบบจองคิวล้างรถอัจฉริยะ ปลอดภัยด้วยระบบความเป็นส่วนตัวส่วนบุคคล สแกนหรืออัปโหลดรูป QR Code เพื่อตรวจสอบสถานะคิวของคุณได้ทันที
+        </p>
+
+        <div class="mt-7 flex flex-wrap items-center gap-3">
+          <a href="#booking" class="btn-dynamic px-7 py-3.5 rounded-full font-extrabold text-sm flex items-center gap-2">
+            <span>📅</span> <span data-i18n="heroBtnBook">จองคิวล้างรถทันที</span>
+          </a>
+          <button onclick="openModal('scanQrImageModal')" class="bg-white/15 hover:bg-white/25 backdrop-blur-md border border-white/30 text-white font-bold px-6 py-3.5 rounded-full text-sm transition flex items-center gap-2">
+            <span>📷</span> <span data-i18n="heroBtnScan">สแกน / อัปโหลดรูป QR ดูคิว</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= แพ็กเกจบริการ (เพิ่ม/ลบได้) ================= -->
+  <section id="services" class="max-w-6xl mx-auto px-4 mt-12">
+    <div class="flex flex-wrap justify-between items-center gap-3 mb-6">
+      <div>
+        <h2 class="text-2xl font-extrabold text-dynamic" data-i18n="secServiceTitle">✨ แพ็กเกจบริการสุดพิเศษ</h2>
+        <p class="text-xs opacity-70" data-i18n="secServiceSub">แตะเลือกแพ็กเกจที่ต้องการ ระบบจะคำนวณราคาให้อัตโนมัติ</p>
+      </div>
+      <button id="btnOpenAddPkg" onclick="openModal('addPackageModal')" class="hidden btn-dynamic font-bold text-xs px-5 py-2.5 rounded-full flex items-center gap-1.5">
+        <span>➕</span> เพิ่มรายการบริการใหม่
+      </button>
+    </div>
+
+    <div id="packageCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+  </section>
+
+  <!-- ================= ฟอร์มจองคิว ================= -->
+  <section id="booking" class="max-w-4xl mx-auto px-4 mt-12">
+    <div class="glass-panel rounded-[2.2rem] shadow-2xl p-6 md:p-10">
+      <div class="text-center mb-8">
+        <span class="bg-dynamic-soft text-dynamic text-xs font-extrabold px-4 py-1.5 rounded-full uppercase">Private & Secure Booking</span>
+        <h2 class="text-2xl md:text-3xl font-extrabold mt-2" data-i18n="formHeaderTitle">กรอกข้อมูลจองคิวล้างรถ</h2>
+      </div>
+
+      <form id="bookingForm" class="space-y-6">
+        <!-- 1. เลือกประเภทรถ -->
+        <div>
+          <label class="block text-xs font-extrabold uppercase tracking-wider opacity-80 mb-3" data-i18n="lblSelectCar">1. เลือกประเภทรถ (แตะเพื่อเลือก)</label>
+          <input type="hidden" id="car_type" value="รถเก๋ง">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="carTypeCards">
+            <button type="button" onclick="selectCarType('รถเก๋ง', this)" class="car-card option-selected border border-slate-300/40 rounded-2xl p-4 flex flex-col items-center justify-center gap-1.5 transition">
+              <span class="text-3xl">🚗</span>
+              <span class="text-xs font-extrabold" data-i18n="carSedan">รถเก๋ง</span>
+            </button>
+            <button type="button" onclick="selectCarType('กระบะ / SUV', this)" class="car-card border border-slate-300/40 rounded-2xl p-4 flex flex-col items-center justify-center gap-1.5 transition">
+              <span class="text-3xl">🚙</span>
+              <span class="text-xs font-extrabold" data-i18n="carSuv">กระบะ / SUV</span>
+            </button>
+            <button type="button" onclick="selectCarType('รถตู้', this)" class="car-card border border-slate-300/40 rounded-2xl p-4 flex flex-col items-center justify-center gap-1.5 transition">
+              <span class="text-3xl">🚐</span>
+              <span class="text-xs font-extrabold" data-i18n="carVan">รถตู้</span>
+            </button>
+            <button type="button" onclick="selectCarType('มอเตอร์ไซค์', this)" class="car-card border border-slate-300/40 rounded-2xl p-4 flex flex-col items-center justify-center gap-1.5 transition">
+              <span class="text-3xl">🏍️</span>
+              <span class="text-xs font-extrabold" data-i18n="carMoto">มอเตอร์ไซค์</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. เลือกยี่ห้อรถ -->
+        <div>
+          <label class="block text-xs font-extrabold uppercase tracking-wider opacity-80 mb-3" data-i18n="lblSelectBrand">2. เลือกยี่ห้อรถ (แตะเพื่อเลือก)</label>
+          <input type="hidden" id="car_brand" value="Toyota">
+          <div class="grid grid-cols-3 sm:grid-cols-5 gap-2.5" id="carBrandCards">
+            <button type="button" onclick="selectCarBrand('Toyota', this)" class="brand-card option-selected border border-slate-300/40 rounded-xl py-2.5 px-3 text-xs font-extrabold transition">🔴 Toyota</button>
+            <button type="button" onclick="selectCarBrand('Honda', this)" class="brand-card border border-slate-300/40 rounded-xl py-2.5 px-3 text-xs font-extrabold transition">⚪ Honda</button>
+            <button type="button" onclick="selectCarBrand('Isuzu', this)" class="brand-card border border-slate-300/40 rounded-xl py-2.5 px-3 text-xs font-extrabold transition">🔵 Isuzu</button>
+            <button type="button" onclick="selectCarBrand('Ford', this)" class="brand-card border border-slate-300/40 rounded-xl py-2.5 px-3 text-xs font-extrabold transition">🔷 Ford</button>
+            <button type="button" onclick="selectCarBrand('Mitsubishi', this)" class="brand-card border border-slate-300/40 rounded-xl py-2.5 px-3 text-xs font-extrabold transition">♦️ Mitsubishi</button>
+            <button type="button" onclick="selectCarBrand('Mazda', this)" class="brand-card border border-slate-300/40 rounded-xl py-2.5 px-3 text-xs font-extrabold transition">⚫ Mazda</button>
+            <button type="button" onclick="selectCarBrand('Nissan', this)" class="brand-card border border-slate-300/40 rounded-xl py-2.5 px-3 text-xs font-extrabold transition">🔘 Nissan</button>
+            <button type="button" onclick="selectCarBrand('BYD / EV', this)" class="brand-card border border-slate-300/40 rounded-xl py-2.5 px-3 text-xs font-extrabold transition">⚡ BYD / EV</button>
+            <button type="button" onclick="selectCarBrand('Benz / BMW', this)" class="brand-card border border-slate-300/40 rounded-xl py-2.5 px-3 text-xs font-extrabold transition">👑 Benz/BMW</button>
+            <button type="button" onclick="selectCarBrand('ยี่ห้ออื่นๆ', this)" class="brand-card border border-slate-300/40 rounded-xl py-2.5 px-3 text-xs font-extrabold transition">🚘 อื่นๆ</button>
+          </div>
+        </div>
+
+        <!-- 3. ข้อมูลลูกค้าและรถ -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold mb-1.5" data-i18n="lblName">ชื่อ-นามสกุล *</label>
+            <input type="text" id="customer_name" required placeholder="สมชาย ใจดี" class="input-dynamic w-full rounded-xl px-4 py-3 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1.5" data-i18n="lblPhone">เบอร์โทรศัพท์ *</label>
+            <input type="tel" id="phone" required placeholder="081-234-5678" class="input-dynamic w-full rounded-xl px-4 py-3 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1.5" data-i18n="lblModel">รุ่นรถ (เช่น Yaris, Civic, D-Max) *</label>
+            <input type="text" id="car_model" required placeholder="ระบุรุ่นรถของคุณ" class="input-dynamic w-full rounded-xl px-4 py-3 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1.5" data-i18n="lblPlate">ทะเบียนรถ *</label>
+            <input type="text" id="license_plate" required placeholder="กข 1234 กรุงเทพ" class="input-dynamic w-full rounded-xl px-4 py-3 text-sm">
+          </div>
+        </div>
+
+        <!-- 4. แพ็กเกจ & ราคาสุทธิ -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold mb-1.5" data-i18n="lblPackage">แพ็กเกจบริการ</label>
+            <select id="service_package" onchange="updateCalculatedPrice()" class="input-dynamic w-full rounded-xl px-4 py-3 text-sm font-semibold"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1.5" data-i18n="lblNetPrice">ค่าบริการสุทธิ (บาท)</label>
+            <div class="w-full bg-dynamic-soft border border-dynamic rounded-xl px-4 py-3 text-dynamic font-extrabold text-lg flex items-center gap-2">
+              <span class="btn-dynamic text-xs w-6 h-6 rounded-full flex items-center justify-center">฿</span>
+              <span id="displayNetPrice">0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. วันและเวลา -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold mb-1.5" data-i18n="lblDate">วันที่เข้ารับบริการ</label>
+            <input type="date" id="booking_date" required class="input-dynamic w-full rounded-xl px-4 py-3 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1.5" data-i18n="lblTime">ช่วงเวลาเข้ารับบริการ</label>
+            <select id="booking_time" class="input-dynamic w-full rounded-xl px-4 py-3 text-sm">
+              <option value="09:00 - 10:00 น.">🕘 09:00 - 10:00 น.</option>
+              <option value="10:00 - 11:00 น.">🕙 10:00 - 11:00 น.</option>
+              <option value="11:00 - 12:00 น.">🕚 11:00 - 12:00 น.</option>
+              <option value="13:00 - 14:00 น.">🕐 13:00 - 14:00 น.</option>
+              <option value="14:00 - 15:00 น.">🕑 14:00 - 15:00 น.</option>
+              <option value="15:00 - 16:00 น.">🕒 15:00 - 16:00 น.</option>
+              <option value="16:00 - 17:00 น.">🕓 16:00 - 17:00 น.</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- 6. ช่องทางการชำระเงิน -->
+        <div>
+          <label class="block text-xs font-extrabold uppercase tracking-wider opacity-80 mb-2.5" data-i18n="lblPayMethod">เลือกช่องทางการชำระเงิน *</label>
+          <input type="hidden" id="payment_method" value="promptpay">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div onclick="selectPayMethod('promptpay', this)" class="pay-card option-selected cursor-pointer border border-slate-300/40 rounded-2xl p-4 flex items-center justify-between transition">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-white/20 flex items-center justify-center text-xl">📱</div>
+                <div>
+                  <div class="font-extrabold text-sm" data-i18n="payQRTitle">สแกนจ่าย QR พร้อมเพย์</div>
+                  <div class="text-[11px] opacity-85" data-i18n="payQRSub">รองรับทุกแอปธนาคาร (แสดง QR ทันที)</div>
+                </div>
+              </div>
+              <span class="check-icon text-lg font-bold">✔️</span>
+            </div>
+
+            <div onclick="selectPayMethod('cash', this)" class="pay-card cursor-pointer border border-slate-300/40 rounded-2xl p-4 flex items-center justify-between transition">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-emerald-500/15 text-emerald-500 flex items-center justify-center text-xl">💵</div>
+                <div>
+                  <div class="font-extrabold text-sm" data-i18n="payCashTitle">ชำระเงินสดหน้าร้าน</div>
+                  <div class="text-[11px] opacity-70" data-i18n="payCashSub">จ่ายเงินสดเมื่อนำรถเข้ารับบริการ</div>
+                </div>
+              </div>
+              <span class="check-icon hidden text-lg font-bold">✔️</span>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="w-full btn-dynamic font-extrabold py-4 rounded-full text-base flex items-center justify-center gap-2">
+          <span>🎛️</span> <span data-i18n="btnConfirmBooking">ยืนยันการจองคิวและรับ QR Code</span>
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ================= ตารางคิว ================= -->
+  <section id="queue-section" class="max-w-6xl mx-auto px-4 mt-12">
+    <div class="glass-panel rounded-[2.2rem] shadow-2xl p-6 md:p-8">
+      <div class="flex flex-wrap justify-between items-center gap-3 mb-5 border-b border-slate-400/20 pb-4">
+        <div>
+          <h2 class="text-xl font-extrabold text-dynamic flex items-center gap-2">
+            <span>📋</span> <span data-i18n="queueTitle">ตารางสถานะคิวล้างรถ (คุ้มครองข้อมูลส่วนบุคคล)</span>
+          </h2>
+          <p class="text-xs opacity-70 mt-1">🔒 เพื่อความปลอดภัย ข้อมูลส่วนตัวและทะเบียนรถจะแสดงเฉพาะเจ้าของคิวที่สแกน QR ของตนเองเท่านั้น</p>
+          <p id="adminStatusHint" class="hidden text-xs text-emerald-500 font-bold mt-1">🔓 โหมดเจ้าของร้าน: คุณมองเห็นข้อมูลลูกค้าทั้งหมดและจัดการคิวได้</p>
+        </div>
+
+        <div class="flex flex-wrap gap-2">
+          <button onclick="openModal('scanQrImageModal')" class="btn-dynamic px-4 py-2 rounded-full text-xs font-extrabold flex items-center gap-1.5 shadow">
+            <span>📷</span> อัปโหลดรูป QR ดูคิวของฉัน
+          </button>
+          <button onclick="fetchBookings()" class="bg-dynamic-soft text-dynamic border border-dynamic px-4 py-2 rounded-full text-xs font-extrabold hover:opacity-80 transition">
+            🔄 รีเฟรช
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-dynamic-soft text-xs uppercase">
+              <th class="p-3.5 rounded-tl-xl">หมายเลขคิว / เวลานัด</th>
+              <th class="p-3.5">ข้อมูลรถ / ลูกค้า</th>
+              <th class="p-3.5">รายละเอียดบริการ</th>
+              <th class="p-3.5">สถานะงาน</th>
+              <th class="p-3.5 rounded-tr-xl text-center">จัดการ / ดูตั๋วคิว</th>
+            </tr>
+          </thead>
+          <tbody id="bookingList" class="divide-y divide-slate-400/15 text-sm"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= MODALS ================= -->
+
+  <!-- Modal อัปโหลดรูปภาพ QR Code -->
+  <div id="scanQrImageModal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+    <div class="glass-panel rounded-3xl max-w-md w-full p-6 shadow-2xl text-center">
+      <div class="flex justify-between items-center mb-3">
+        <h3 class="text-lg font-extrabold text-dynamic">📷 สแกนดูคิวจากรูปภาพ QR Code</h3>
+        <button onclick="closeModal('scanQrImageModal')" class="opacity-60 hover:opacity-100 text-2xl">&times;</button>
+      </div>
+      <p class="text-xs opacity-75 mb-4">เลือกรูปภาพ QR Code ตั๋วคิวที่คุณบันทึกไว้ในมือถือหรือคอมพิวเตอร์ ระบบจะอ่านรหัสและแสดงข้อมูลคิวของคุณทันที</p>
+      
+      <label class="cursor-pointer block border-2 border-dashed border-dynamic bg-dynamic-soft rounded-2xl p-8 hover:opacity-90 transition">
+        <div class="text-4xl mb-2">🖼️</div>
+        <div class="font-extrabold text-sm text-dynamic">คลิกเพื่อเลือกรูปภาพ QR Code</div>
+        <div class="text-[11px] opacity-60 mt-1">รองรับไฟล์ภาพ PNG, JPG, WEBP</div>
+        <input type="file" id="qrImageInput" accept="image/*" class="hidden" onchange="handleQrImageUpload(event)">
+      </label>
+
+      <div id="qrScanStatus" class="mt-3 text-xs font-bold text-rose-500 hidden"></div>
+      <canvas id="qrHiddenCanvas" class="hidden"></canvas>
+    </div>
+  </div>
+
+  <!-- Modal เพิ่มรายการบริการ -->
+  <div id="addPackageModal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+    <div class="glass-panel rounded-3xl max-w-md w-full p-6 shadow-2xl">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-lg font-extrabold text-dynamic">➕ เพิ่มรายการแพ็กเกจบริการ</h3>
+        <button onclick="closeModal('addPackageModal')" class="opacity-60 text-2xl">&times;</button>
+      </div>
+      <form id="addPackageForm" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold mb-1">ชื่อแพ็กเกจบริการ *</label>
+          <input type="text" id="newPkgName" required placeholder="เช่น เคลือบแก้วเซรามิก 9H" class="input-dynamic w-full rounded-xl px-3.5 py-2.5 text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">ราคาค่าบริการ (บาท) *</label>
+          <input type="number" id="newPkgPrice" required placeholder="เช่น 2500" class="input-dynamic w-full rounded-xl px-3.5 py-2.5 text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">รายละเอียดสั้นๆ</label>
+          <input type="text" id="newPkgDesc" placeholder="เช่น ปกป้องสีรถเงางามยาวนาน 1 ปี" class="input-dynamic w-full rounded-xl px-3.5 py-2.5 text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">ลิงก์รูปภาพประกอบ (เว้นว่างได้)</label>
+          <input type="url" id="newPkgImg" placeholder="https://..." class="input-dynamic w-full rounded-xl px-3.5 py-2.5 text-sm">
+        </div>
+        <button type="submit" class="w-full btn-dynamic font-bold py-3 rounded-full">บันทึกรายการบริการ</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal เข้าสู่ระบบ -->
+  <div id="loginModal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+    <div class="glass-panel rounded-3xl max-w-sm w-full p-6 shadow-2xl">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-lg font-extrabold text-dynamic">🔐 เข้าสู่ระบบ</h3>
+        <button onclick="closeModal('loginModal')" class="opacity-60 text-2xl">&times;</button>
+      </div>
+      <form id="loginForm" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold mb-1">เบอร์โทรศัพท์ หรือ Username ร้านค้า</label>
+          <input type="text" id="loginUser" required placeholder="admin หรือ 08X-XXX-XXXX" class="input-dynamic w-full rounded-xl px-3.5 py-2.5 text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">รหัสผ่าน</label>
+          <input type="password" id="loginPass" required placeholder="••••••" class="input-dynamic w-full rounded-xl px-3.5 py-2.5 text-sm">
+        </div>
+        <p class="text-[11px] opacity-70 bg-dynamic-soft p-2.5 rounded-xl">* เจ้าของร้านใช้: <b>admin</b> / รหัสผ่าน: <b>admin1234</b></p>
+        <button type="submit" class="w-full btn-dynamic font-bold py-3 rounded-full">เข้าสู่ระบบ</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal สมัครสมาชิก -->
+  <div id="registerModal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+    <div class="glass-panel rounded-3xl max-w-sm w-full p-6 shadow-2xl">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="text-lg font-extrabold text-dynamic">👤+ สมัครสมาชิกใหม่</h3>
+        <button onclick="closeModal('registerModal')" class="opacity-60 text-2xl">&times;</button>
+      </div>
+      <form id="registerForm" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold mb-1">ชื่อ-นามสกุล *</label>
+          <input type="text" id="regName" required placeholder="สมชาย ใจดี" class="input-dynamic w-full rounded-xl px-3.5 py-2.5 text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">เบอร์โทรศัพท์ *</label>
+          <input type="tel" id="regPhone" required placeholder="0812345678" class="input-dynamic w-full rounded-xl px-3.5 py-2.5 text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-bold mb-1">ตั้งรหัสผ่าน *</label>
+          <input type="password" id="regPass" required placeholder="••••••" class="input-dynamic w-full rounded-xl px-3.5 py-2.5 text-sm">
+        </div>
+        <button type="submit" class="w-full btn-dynamic font-bold py-3 rounded-full">สมัครสมาชิก</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal ตั๋วคิวส่วนตัว & QR พร้อมเพย์ -->
+  <div id="ticketAndPayModal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+    <div class="glass-panel rounded-3xl max-w-sm w-full p-6 shadow-2xl text-center max-h-[92vh] overflow-y-auto">
+      <div class="flex justify-between items-center mb-2">
+        <span class="text-xs font-extrabold bg-dynamic-soft text-dynamic px-3 py-1 rounded-full">🔒 PRIVATE E-TICKET</span>
+        <button onclick="closeModal('ticketAndPayModal')" class="opacity-60 text-2xl">&times;</button>
+      </div>
+      <h3 class="text-2xl font-extrabold text-dynamic" id="modalQueueId">คิว #Q1</h3>
+      <p class="text-xs font-bold opacity-75" id="modalCarInfo">Toyota Yaris • กข 1234</p>
+
+      <div class="grid grid-cols-2 gap-2 bg-slate-500/10 p-1 rounded-full my-3 text-xs font-bold">
+        <button onclick="switchModalTab('ticket')" id="tabTicketBtn" class="py-2 rounded-full btn-active">🎫 QR ตั๋วคิวของฉัน</button>
+        <button onclick="switchModalTab('pay')" id="tabPayBtn" class="py-2 rounded-full opacity-70">💳 สแกนจ่ายเงิน</button>
+      </div>
+
+      <div id="ticketTabContent">
+        <div class="my-3 flex flex-col items-center">
+          <div id="ticketQrBox" class="p-2 border-2 border-dashed border-dynamic rounded-2xl bg-white"></div>
+          <button onclick="downloadTicketQrImage()" class="mt-2 bg-dynamic-soft text-dynamic border border-dynamic px-4 py-1.5 rounded-full text-xs font-extrabold hover:opacity-80 transition">
+            💾 บันทึกรูปภาพ QR เก็บไว้ดูคิว
+          </button>
+        </div>
+        <div class="bg-dynamic-soft p-3.5 rounded-2xl text-xs text-left space-y-1.5">
+          <div><b>ลูกค้า:</b> <span id="mCustName"></span></div>
+          <div><b>รถ:</b> <span id="mCarFull"></span></div>
+          <div><b>บริการ:</b> <span id="mPkgName"></span></div>
+          <div><b>เวลานัด:</b> <span id="mDateTime"></span></div>
+          <div><b>สถานะงาน:</b> <span id="mStatus" class="font-extrabold text-dynamic"></span></div>
+        </div>
+      </div>
+
+      <div id="payTabContent" class="hidden">
+        <div class="text-3xl font-extrabold text-emerald-500 mt-1" id="mPayPrice">฿150.00</div>
+        <div class="my-3 flex justify-center">
+          <img id="mPromptPayImg" src="" alt="PromptPay QR" class="w-44 h-44 border-2 border-emerald-500 rounded-2xl p-1 bg-white shadow">
+        </div>
+        <p class="text-[11px] opacity-75 mb-3">สแกนด้วยแอปธนาคารได้ทุกธนาคาร<br>ชื่อบัญชี: ร้านจองล้างสว่างเทคนิค</p>
+        <div id="adminPayConfirmWrap" class="hidden">
+          <button id="btnAdminConfirmPaid" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-full text-xs shadow">
+            ✅ ยืนยันได้รับเงินเรียบร้อยแล้ว
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ================= 1. ปุ่มกดเปลี่ยนสีตาม =================
+    function setActiveNav(el) {
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('btn-active'));
+      if (el.classList.contains('nav-btn')) el.classList.add('btn-active');
+    }
+
+    function setAccent(color) {
+      document.body.setAttribute('data-accent', color);
+      localStorage.setItem('sawang_accent', color);
+    }
+
+    function setDarkMode(mode) {
+      if (mode === 'dark') {
+        document.body.classList.add('dark');
+        document.getElementById('mode-dark').className = "px-2.5 py-1 rounded-full btn-active";
+        document.getElementById('mode-light').className = "px-2.5 py-1 rounded-full opacity-70";
+      } else {
+        document.body.classList.remove('dark');
+        document.getElementById('mode-light').className = "px-2.5 py-1 rounded-full btn-active";
+        document.getElementById('mode-dark').className = "px-2.5 py-1 rounded-full opacity-70";
+      }
+      localStorage.setItem('sawang_dark', mode);
+    }
+    setAccent(localStorage.getItem('sawang_accent') || 'blue');
+    setDarkMode(localStorage.getItem('sawang_dark') || 'light');
+
+    // ================= 2. ภาษา (TH / EN / ZH) =================
+    const i18n = {
+      th: {
+        brandName: "จองล้างสว่างเทคนิค", navHome: "หน้าแรก", navService: "บริการ", navBook: "จองคิว", navCheck: "ตรวจสอบคิว / สแกน QR",
+        btnRegister: "สมัครสมาชิก", btnLogin: "เข้าสู่ระบบ", heroBadge: "“ดูแลรถคุณ...ให้สะอาดเหนือระดับ”",
+        heroTitle: "จองล้างสว่างเทคนิค", heroDesc: "ระบบจองคิวล้างรถอัจฉริยะ ปลอดภัยด้วยระบบความเป็นส่วนตัวส่วนบุคคล สแกนหรืออัปโหลดรูป QR Code เพื่อตรวจสอบสถานะคิวของคุณได้ทันที",
+        heroBtnBook: "จองคิวล้างรถทันที", heroBtnScan: "สแกน / อัปโหลดรูป QR ดูคิว",
+        secServiceTitle: "✨ แพ็กเกจบริการสุดพิเศษ", secServiceSub: "แตะเลือกแพ็กเกจที่ต้องการ ระบบจะคำนวณราคาให้อัตโนมัติ",
+        formHeaderTitle: "กรอกข้อมูลจองคิวล้างรถ", lblSelectCar: "1. เลือกประเภทรถ (แตะเพื่อเลือก)", lblSelectBrand: "2. เลือกยี่ห้อรถ (แตะเพื่อเลือก)",
+        carSedan: "รถเก๋ง", carSuv: "กระบะ / SUV", carVan: "รถตู้", carMoto: "มอเตอร์ไซค์",
+        lblName: "ชื่อ-นามสกุล *", lblPhone: "เบอร์โทรศัพท์ *", lblModel: "รุ่นรถ (เช่น Yaris, Civic, D-Max) *", lblPlate: "ทะเบียนรถ *",
+        lblPackage: "แพ็กเกจบริการ", lblNetPrice: "ค่าบริการสุทธิ (บาท)", lblDate: "วันที่เข้ารับบริการ", lblTime: "ช่วงเวลาเข้ารับบริการ",
+        lblPayMethod: "เลือกช่องทางการชำระเงิน *", payQRTitle: "สแกนจ่าย QR พร้อมเพย์", payQRSub: "รองรับทุกแอปธนาคาร (แสดง QR ทันที)",
+        payCashTitle: "ชำระเงินสดหน้าร้าน", payCashSub: "จ่ายเงินสดเมื่อนำรถเข้ารับบริการ", btnConfirmBooking: "ยืนยันการจองคิวและรับ QR Code",
+        queueTitle: "ตารางสถานะคิวล้างรถ (คุ้มครองข้อมูลส่วนบุคคล)"
+      },
+      en: {
+        brandName: "Sawang Tech Car Wash", navHome: "Home", navService: "Services", navBook: "Book Queue", navCheck: "Track / Scan QR",
+        btnRegister: "Register", btnLogin: "Login", heroBadge: "“Caring for your car... to a superior clean”",
+        heroTitle: "Sawang Tech Car Wash", heroDesc: "Smart car wash booking with full customer privacy. Scan or upload your QR Code image to check your private queue status anytime.",
+        heroBtnBook: "Book Car Wash Now", heroBtnScan: "Scan / Upload QR Image",
+        secServiceTitle: "✨ Exclusive Service Packages", secServiceSub: "Tap any package to automatically calculate net price",
+        formHeaderTitle: "Car Wash Reservation Form", lblSelectCar: "1. Select Vehicle Type (Tap to select)", lblSelectBrand: "2. Select Car Brand (Tap to select)",
+        carSedan: "Sedan", carSuv: "Pickup / SUV", carVan: "Van", carMoto: "Motorcycle",
+        lblName: "Full Name *", lblPhone: "Phone Number *", lblModel: "Car Model (e.g. Yaris, Civic) *", lblPlate: "License Plate *",
+        lblPackage: "Service Package", lblNetPrice: "Net Price (THB)", lblDate: "Service Date", lblTime: "Time Slot",
+        lblPayMethod: "Select Payment Method *", payQRTitle: "Scan PromptPay QR", payQRSub: "All Thai banking apps supported",
+        payCashTitle: "Pay Cash at Shop", payCashSub: "Pay when dropping off your vehicle", btnConfirmBooking: "Confirm Booking & Get QR Code",
+        queueTitle: "Car Wash Queue Status (Privacy Protected)"
+      },
+      zh: {
+        brandName: "沙旺技术洗车预约", navHome: "首页", navService: "服务套餐", navBook: "立即预约", navCheck: "查询队列 / 扫码",
+        btnRegister: "注册会员", btnLogin: "登录", heroBadge: "“用心呵护您的爱车……洁净超越标准”",
+        heroTitle: "沙旺技术洗车预约", heroDesc: "智能洗车预约系统，严格保护客户隐私。扫描或上传您的二维码图片即可随时查看专属洗车进度。",
+        heroBtnBook: "立即预约洗车", heroBtnScan: "扫描 / 上传二维码图片",
+        secServiceTitle: "✨ 尊享服务套餐", secServiceSub: "点击选择所需套餐，系统自动计算价格",
+        formHeaderTitle: "填写洗车预约信息", lblSelectCar: "1. 选择车型（点击选择）", lblSelectBrand: "2. 选择汽车品牌（点击选择）",
+        carSedan: "轿车", carSuv: "皮卡 / SUV", carVan: "面包车", carMoto: "摩托车",
+        lblName: "姓名 *", lblPhone: "联系电话 *", lblModel: "具体型号 *", lblPlate: "车牌号码 *",
+        lblPackage: "服务套餐", lblNetPrice: "净服务费 (泰铢)", lblDate: "预约日期", lblTime: "预约时间段",
+        lblPayMethod: "选择支付方式 *", payQRTitle: "PromptPay 扫码支付", payQRSub: "支持所有泰国银行APP",
+        payCashTitle: "到店现金支付", payCashSub: "到店洗车时支付现金", btnConfirmBooking: "确认预约并获取二维码",
+        queueTitle: "洗车队列状态（隐私保护）"
+      }
+    };
+
+    function setLang(lang) {
+      ['th', 'en', 'zh'].forEach(l => {
+        const btn = document.getElementById(`lang-${l}`);
+        btn.className = l === lang ? "px-2.5 py-1 rounded-full btn-active" : "px-2.5 py-1 rounded-full opacity-70";
+      });
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (i18n[lang][key]) el.innerText = i18n[lang][key];
+      });
+    }
+
+    // ================= 3. การ์ดเลือกประเภทรถ + ยี่ห้อรถ + ช่องทางจ่ายเงิน =================
+    function selectCarType(type, el) {
+      document.getElementById('car_type').value = type;
+      document.querySelectorAll('.car-card').forEach(c => c.classList.remove('option-selected'));
+      el.classList.add('option-selected');
+    }
+
+    function selectCarBrand(brand, el) {
+      document.getElementById('car_brand').value = brand;
+      document.querySelectorAll('.brand-card').forEach(c => c.classList.remove('option-selected'));
+      el.classList.add('option-selected');
+    }
+
+    function selectPayMethod(method, el) {
+      document.getElementById('payment_method').value = method;
+      document.querySelectorAll('.pay-card').forEach(c => {
+        c.classList.remove('option-selected');
+        c.querySelector('.check-icon').classList.add('hidden');
+      });
+      el.classList.add('option-selected');
+      el.querySelector('.check-icon').classList.remove('hidden');
+    }
+
+    // ================= 4. สมาชิก & แอดมิน =================
+    let currentUser = JSON.parse(localStorage.getItem('sawang_user') || 'null');
+
+    function updateUserUI() {
+      const isAdmin = currentUser && currentUser.role === 'admin';
+      if (currentUser) {
+        document.getElementById('guestButtons').classList.add('hidden');
+        document.getElementById('userLoggedBox').classList.remove('hidden');
+        document.getElementById('userDisplayName').innerText = `👤 ${currentUser.fullname}`;
+        if (currentUser.phone) document.getElementById('phone').value = currentUser.phone;
+        if (currentUser.role === 'customer') document.getElementById('customer_name').value = currentUser.fullname;
+      } else {
+        document.getElementById('guestButtons').classList.remove('hidden');
+        document.getElementById('userLoggedBox').classList.add('hidden');
+      }
+
+      document.getElementById('btnOpenAddPkg').classList.toggle('hidden', !isAdmin);
+      document.getElementById('adminStatusHint').classList.toggle('hidden', !isAdmin);
+      loadPackages();
+      fetchBookings();
+    }
+
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const res = await fetch('/api/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fullname: document.getElementById('regName').value,
+          phone: document.getElementById('regPhone').value,
+          password: document.getElementById('regPass').value
+        })
+      });
+      const data = await res.json();
+      if (data.success) {
+        localStorage.setItem('sawang_user', JSON.stringify(data.user));
+        currentUser = data.user;
+        closeModal('registerModal');
+        updateUserUI();
+        alert('✅ สมัครสมาชิกสำเร็จ!');
+      } else {
+        alert('❌ ' + data.message);
+      }
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const res = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          username: document.getElementById('loginUser').value,
+          password: document.getElementById('loginPass').value
+        })
+      });
+      const data = await res.json();
+      if (data.success) {
+        localStorage.setItem('sawang_user', JSON.stringify(data.user));
+        currentUser = data.user;
+        closeModal('loginModal');
+        updateUserUI();
+        alert(`✅ ยินดีต้อนรับ ${data.user.fullname}`);
+      } else {
+        alert('❌ ' + data.message);
+      }
+    });
+
+    function logoutUser() {
+      localStorage.removeItem('sawang_user');
+      currentUser = null;
+      updateUserUI();
+    }
+
+    // ================= 5. แพ็กเกจบริการ =================
+    async function loadPackages() {
+      const res = await fetch('/api/packages');
+      const packagesData = await res.json();
+      const isAdmin = currentUser && currentUser.role === 'admin';
+
+      const select = document.getElementById('service_package');
+      select.innerHTML = '';
+      packagesData.forEach(pkg => {
+        select.innerHTML += `<option value="${pkg.name}" data-price="${pkg.price}">${pkg.name} (${pkg.price} บาท)</option>`;
+      });
+      updateCalculatedPrice();
+
+      const grid = document.getElementById('packageCardsGrid');
+      grid.innerHTML = '';
+      packagesData.forEach(pkg => {
+        const delBtn = isAdmin ? `<button onclick="deletePackage(${pkg.id})" class="mt-2 w-full bg-rose-500/15 text-rose-500 hover:bg-rose-500 hover:text-white py-1.5 rounded-full text-xs font-bold transition">🗑️ ลบรายการนี้</button>` : '';
+        grid.innerHTML += `
+          <div class="glass-panel rounded-3xl overflow-hidden shadow-lg flex flex-col justify-between group hover:-translate-y-1.5 transition duration-300">
+            <div>
+              <div class="relative overflow-hidden h-40">
+                <img src="${pkg.image_url}" class="h-full w-full object-cover group-hover:scale-110 transition duration-500">
+                <span class="absolute top-3 right-3 btn-dynamic font-extrabold text-xs px-3 py-1 rounded-full">฿${pkg.price}</span>
+              </div>
+              <div class="p-4">
+                <h3 class="font-extrabold text-sm">${pkg.name}</h3>
+                <p class="text-xs opacity-70 mt-1 line-clamp-2">${pkg.description}</p>
+              </div>
+            </div>
+            <div class="px-4 pb-4">
+              <button onclick="choosePackageFromCard('${pkg.name}')" class="w-full btn-dynamic text-xs font-bold py-2.5 rounded-full">เลือกแพ็กเกจนี้</button>
+              ${delBtn}
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    function updateCalculatedPrice() {
+      const select = document.getElementById('service_package');
+      if (select.options.length === 0) return;
+      const price = select.options[select.selectedIndex].getAttribute('data-price') || 0;
+      document.getElementById('displayNetPrice').innerText = Number(price).toLocaleString();
+    }
+
+    function choosePackageFromCard(pkgName) {
+      document.getElementById('service_package').value = pkgName;
+      updateCalculatedPrice();
+      document.getElementById('booking').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    document.getElementById('addPackageForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      await fetch('/api/packages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: document.getElementById('newPkgName').value,
+          price: document.getElementById('newPkgPrice').value,
+          description: document.getElementById('newPkgDesc').value,
+          image_url: document.getElementById('newPkgImg').value
+        })
+      });
+      document.getElementById('addPackageForm').reset();
+      closeModal('addPackageModal');
+      loadPackages();
+      alert('✅ เพิ่มรายการบริการใหม่สำเร็จ!');
+    });
+
+    async function deletePackage(id) {
+      if (!confirm('ต้องการลบแพ็กเกจบริการนี้ใช่หรือไม่?')) return;
+      await fetch(`/api/packages/${id}`, { method: 'DELETE' });
+      loadPackages();
+    }
+
+    // ================= 6. จองคิว & ตารางคิว =================
+    document.getElementById('booking_date').valueAsDate = new Date();
+    let bookingsData = [];
+
+    document.getElementById('bookingForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const select = document.getElementById('service_package');
+      const price = parseInt(select.options[select.selectedIndex].getAttribute('data-price') || 0);
+      const payMethod = document.getElementById('payment_method').value;
+
+      const res = await fetch('/api/bookings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          customer_name: document.getElementById('customer_name').value,
+          phone: document.getElementById('phone').value,
+          car_brand: document.getElementById('car_brand').value,
+          car_model: document.getElementById('car_model').value,
+          license_plate: document.getElementById('license_plate').value,
+          car_type: document.getElementById('car_type').value,
+          service_package: select.value,
+          price: price,
+          payment_method: payMethod,
+          booking_date: document.getElementById('booking_date').value,
+          booking_time: document.getElementById('booking_time').value
+        })
+      });
+
+      if (res.ok) {
+        const created = await res.json();
+        const myTickets = JSON.parse(localStorage.getItem('sawang_my_tickets') || '{}');
+        myTickets[created.id] = created.secret_code;
+        localStorage.setItem('sawang_my_tickets', JSON.stringify(myTickets));
+
+        document.getElementById('bookingForm').reset();
+        document.getElementById('booking_date').valueAsDate = new Date();
+        updateCalculatedPrice();
+        await fetchBookings();
+        openPrivateTicketModal(created, payMethod === 'promptpay' ? 'pay' : 'ticket');
+      }
+    });
+
+    async function fetchBookings() {
+      const role = currentUser ? currentUser.role : 'guest';
+      const phone = currentUser && currentUser.phone ? currentUser.phone : '';
+      const res = await fetch(`/api/bookings?role=${role}&phone=${encodeURIComponent(phone)}`);
+      bookingsData = await res.json();
+      
+      const tbody = document.getElementById('bookingList');
+      const isAdmin = role === 'admin';
+      const myTickets = JSON.parse(localStorage.getItem('sawang_my_tickets') || '{}');
+      tbody.innerHTML = '';
+
+      if (bookingsData.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="text-center py-8 opacity-50">ยังไม่มีรายการจองคิวในระบบ</td></tr>`;
+        return;
+      }
+
+      bookingsData.forEach(item => {
+        let badge = 'bg-amber-500/20 text-amber-600';
+        if (item.status === 'กำลังล้าง') badge = 'bg-sky-500/20 text-sky-600';
+        if (item.status === 'เสร็จสิ้น') badge = 'bg-emerald-500/20 text-emerald-600';
+
+        const hasMyTicketOnDevice = !!myTickets[item.id];
+        const canViewFull = isAdmin || item.is_owner || hasMyTicketOnDevice;
+
+        if (canViewFull) {
+          const payBadge = item.payment_status === 'ชำระแล้ว'
+            ? `<span class="text-[11px] bg-emerald-500/20 text-emerald-600 font-extrabold px-2 py-0.5 rounded-full">✅ ชำระแล้ว</span>`
+            : `<span class="text-[11px] bg-rose-500/20 text-rose-500 font-extrabold px-2 py-0.5 rounded-full">${item.payment_method === 'cash' ? '💵 เงินสดหน้าร้าน' : '⏳ รอสแกนจ่าย'}</span>`;
+
+          const adminBtns = isAdmin ? `
+            <div class="mt-1.5 pt-1.5 border-t border-slate-400/20 flex justify-center gap-1">
+              <button onclick="updateStatus(${item.id}, 'กำลังล้าง')" class="bg-sky-500 text-white px-2.5 py-0.5 rounded-full text-[11px] font-bold">ล้าง</button>
+              <button onclick="updateStatus(${item.id}, 'เสร็จสิ้น')" class="bg-emerald-500 text-white px-2.5 py-0.5 rounded-full text-[11px] font-bold">เสร็จ</button>
+              <button onclick="deleteBooking(${item.id})" class="bg-rose-500 text-white px-2.5 py-0.5 rounded-full text-[11px] font-bold">ลบ</button>
+            </div>
+          ` : '';
+
+          tbody.innerHTML += `
+            <tr class="bg-dynamic-soft/50 transition">
+              <td class="p-3.5">
+                <div class="font-extrabold text-dynamic">#Q${item.id} <span class="text-[10px] bg-emerald-500 text-white px-1.5 py-0.5 rounded">คิวของคุณ</span></div>
+                <div class="text-xs font-semibold">${item.booking_date}</div>
+                <div class="text-[11px] opacity-70">${item.booking_time}</div>
+              </td>
+              <td class="p-3.5">
+                <div class="font-bold">${item.license_plate || '-'} <span class="text-xs font-normal opacity-75">(${item.car_type})</span></div>
+                <div class="text-xs text-dynamic font-semibold">${item.car_brand || ''} ${item.car_model || ''}</div>
+                <div class="text-xs opacity-70">คุณ${item.customer_name || ''} • ${item.phone || ''}</div>
+              </td>
+              <td class="p-3.5">
+                <div class="font-semibold text-xs">${item.service_package || '-'}</div>
+                <div class="font-extrabold text-dynamic">฿${item.price || 0}</div>
+                ${payBadge}
+              </td>
+              <td class="p-3.5">
+                <span class="px-3 py-1 rounded-full text-xs font-extrabold ${badge}">${item.status}</span>
+              </td>
+              <td class="p-3.5 text-center">
+                <div class="flex justify-center gap-1.5">
+                  <button onclick="openTicketById(${item.id}, 'ticket')" class="bg-slate-800 text-white px-3 py-1.5 rounded-full text-xs font-bold">🎫 QR คิว</button>
+                  <button onclick="openTicketById(${item.id}, 'pay')" class="btn-dynamic px-3 py-1.5 rounded-full text-xs font-bold">💳 จ่ายเงิน</button>
+                </div>
+                ${adminBtns}
+              </td>
+            </tr>
+          `;
+        } else {
+          tbody.innerHTML += `
+            <tr class="opacity-80">
+              <td class="p-3.5">
+                <div class="font-extrabold">#Q${item.id}</div>
+                <div class="text-xs">${item.booking_date}</div>
+                <div class="text-[11px] opacity-70">${item.booking_time}</div>
+              </td>
+              <td class="p-3.5">
+                <div class="text-xs font-semibold flex items-center gap-1 opacity-75">🔒 ข้อมูลส่วนบุคคล (${item.car_type})</div>
+              </td>
+              <td class="p-3.5 text-xs opacity-60">🔒 สงวนสิทธิ์เฉพาะเจ้าของคิว</td>
+              <td class="p-3.5">
+                <span class="px-3 py-1 rounded-full text-xs font-extrabold ${badge}">${item.status}</span>
+              </td>
+              <td class="p-3.5 text-center">
+                <button onclick="openModal('scanQrImageModal')" class="bg-slate-500/15 hover:bg-slate-500/25 px-3 py-1.5 rounded-full text-[11px] font-bold transition">
+                  📷 สแกน QR ของคุณ
+                </button>
+              </td>
+            </tr>
+          `;
+        }
+      });
+    }
+
+    // ================= 7. อัปโหลดรูปภาพ QR เพื่ออ่านคิว (Multi-Scale Scan) =================
+    function handleQrImageUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const statusEl = document.getElementById('qrScanStatus');
+      statusEl.classList.remove('hidden');
+      statusEl.className = "mt-3 text-xs font-bold text-sky-600";
+      statusEl.innerText = "⏳ กำลังอ่านรหัส QR Code จากรูปภาพ...";
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = async function() {
+          const canvas = document.getElementById('qrHiddenCanvas');
+          const ctx = canvas.getContext('2d');
+
+          const scales = [1, 1200 / Math.max(img.width, img.height), 800 / Math.max(img.width, img.height)];
+          let foundCode = null;
+
+          for (const s of scales) {
+            if (s > 1) continue;
+            const w = Math.round(img.width * s);
+            const h = Math.round(img.height * s);
+            const pad = 25;
+
+            canvas.width = w + pad * 2;
+            canvas.height = h + pad * 2;
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, pad, pad, w, h);
+
+            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const code = jsQR(imageData.data, imageData.width, imageData.height, {
+              inversionAttempts: "attemptBoth"
+            });
+
+            if (code && code.data) {
+              foundCode = code.data;
+              break;
+            }
+          }
+
+          if (foundCode) {
+            try {
+              const text = foundCode.trim();
+              const url = text.startsWith('http') ? new URL(text) : new URL(window.location.origin + '/' + text.replace(/^\//, ''));
+              const trackId = url.searchParams.get('track');
+              const secretCode = url.searchParams.get('code');
+
+              if (trackId && secretCode) {
+                await verifyAndShowTicket(trackId, secretCode);
+                closeModal('scanQrImageModal');
+                statusEl.classList.add('hidden');
+                event.target.value = '';
+                return;
+              }
+            } catch (err) {
+              console.error(err);
+            }
+          }
+
+          statusEl.className = "mt-3 text-xs font-bold text-rose-500";
+          statusEl.innerText = "❌ ไม่พบ QR Code ตั๋วคิวของร้านในรูปภาพนี้ (กรุณาใช้รูป QR ที่บันทึกจากหน้าตั๋วคิวใหม่)";
+          event.target.value = '';
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function verifyAndShowTicket(id, code) {
+      const res = await fetch(`/api/bookings/verify/${id}?code=${encodeURIComponent(code)}`);
+      if (!res.ok) {
+        const err = await res.json();
+        alert('❌ ' + (err.error || 'ไม่สามารถเข้าถึงข้อมูลคิวนี้ได้'));
+        return;
+      }
+      const booking = await res.json();
+      const myTickets = JSON.parse(localStorage.getItem('sawang_my_tickets') || '{}');
+      myTickets[booking.id] = booking.secret_code;
+      localStorage.setItem('sawang_my_tickets', JSON.stringify(myTickets));
+      
+      fetchBookings();
+      openPrivateTicketModal(booking, 'ticket');
+    }
+
+    async function openTicketById(id, tab) {
+      const myTickets = JSON.parse(localStorage.getItem('sawang_my_tickets') || '{}');
+      const item = bookingsData.find(b => b.id === id);
+      const code = (item && item.secret_code) || myTickets[id] || '';
+      const res = await fetch(`/api/bookings/verify/${id}?code=${encodeURIComponent(code)}`);
+      if (res.ok) {
+        const fullBooking = await res.json();
+        openPrivateTicketModal(fullBooking, tab);
+      }
+    }
+
+    function openPrivateTicketModal(item, defaultTab = 'ticket') {
+      document.getElementById('modalQueueId').innerText = `คิว #Q${item.id}`;
+      document.getElementById('modalCarInfo').innerText = `${item.car_brand || ''} ${item.car_model} • ${item.license_plate}`;
+      document.getElementById('mCustName').innerText = `${item.customer_name} (${item.phone})`;
+      document.getElementById('mCarFull').innerText = `${item.car_type} • ${item.car_brand || ''} ${item.car_model} (${item.license_plate})`;
+      document.getElementById('mPkgName').innerText = `${item.service_package} (฿${item.price})`;
+      document.getElementById('mDateTime').innerText = `${item.booking_date} | ${item.booking_time}`;
+      document.getElementById('mStatus').innerText = item.status;
+
+      // สร้าง QR Code ด้วย QRious (มีขอบขาวในตัว สแกนติด 100%)
+      const qrBox = document.getElementById('ticketQrBox');
+      qrBox.innerHTML = '<canvas id="ticketQrCanvas"></canvas>';
+      const qrUrl = `${window.location.origin}/?track=${item.id}&code=${item.secret_code}`;
+      new QRious({
+        element: document.getElementById('ticketQrCanvas'),
+        value: qrUrl,
+        size: 220,
+        padding: 20,
+        background: '#ffffff',
+        foreground: '#000000',
+        level: 'H'
+      });
+
+      document.getElementById('mPayPrice').innerText = `฿${item.price}.00`;
+      const promptpayPhone = "0812345678";
+      document.getElementById('mPromptPayImg').src = `https://promptpay.io/${promptpayPhone}/${item.price}.png`;
+
+      const isAdmin = currentUser && currentUser.role === 'admin';
+      const confirmWrap = document.getElementById('adminPayConfirmWrap');
+      if (isAdmin && item.payment_status !== 'ชำระแล้ว') {
+        confirmWrap.classList.remove('hidden');
+        document.getElementById('btnAdminConfirmPaid').onclick = async () => {
+          await fetch(`/api/bookings/${item.id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ payment_status: 'ชำระแล้ว' })
+          });
+          closeModal('ticketAndPayModal');
+          fetchBookings();
+          alert('✅ บันทึกการรับชำระเงินเรียบร้อย!');
+        };
+      } else {
+        confirmWrap.classList.add('hidden');
+      }
+
+      switchModalTab(defaultTab);
+      openModal('ticketAndPayModal');
+    }
+
+    // ดาวน์โหลดรูปภาพ QR Code (มีขอบขาวมาตรฐานในตัวพร้อมสแกน)
+    function downloadTicketQrImage() {
+      const qrCanvas = document.getElementById('ticketQrCanvas');
+      if (!qrCanvas) return;
+      const link = document.createElement('a');
+      link.download = `Sawang-CarWash-Queue.png`;
+      link.href = qrCanvas.toDataURL('image/png');
+      link.click();
+    }
+
+    function switchModalTab(tab) {
+      if (tab === 'ticket') {
+        document.getElementById('ticketTabContent').classList.remove('hidden');
+        document.getElementById('payTabContent').classList.add('hidden');
+        document.getElementById('tabTicketBtn').className = "py-2 rounded-full btn-active";
+        document.getElementById('tabPayBtn').className = "py-2 rounded-full opacity-70";
+      } else {
+        document.getElementById('ticketTabContent').classList.add('hidden');
+        document.getElementById('payTabContent').classList.remove('hidden');
+        document.getElementById('tabPayBtn').className = "py-2 rounded-full btn-active";
+        document.getElementById('tabTicketBtn').className = "py-2 rounded-full opacity-70";
+      }
+    }
+
+    async function updateStatus(id, status) {
+      await fetch(`/api/bookings/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status })
+      });
+      fetchBookings();
+    }
+
+    async function deleteBooking(id) {
+      if (!confirm('ต้องการลบคิวนี้ใช่หรือไม่?')) return;
+      await fetch(`/api/bookings/${id}`, { method: 'DELETE' });
+      fetchBookings();
+    }
+
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    updateUserUI();
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('track') && urlParams.get('code')) {
+      verifyAndShowTicket(urlParams.get('track'), urlParams.get('code'));
+    }
+  </script>
+</body>
+</html>
